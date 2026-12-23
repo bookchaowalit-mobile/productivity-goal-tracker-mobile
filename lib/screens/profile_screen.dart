@@ -38,7 +38,7 @@ class ProfileScreen extends StatelessWidget {
                     icon: Icons.dark_mode_outlined,
                     title: 'Follows your device',
                     body:
-                        'Goal Tracker uses your Android light or dark appearance setting.',
+                        'Goal Tracker follows the light or dark appearance of your device.',
                   ),
                   const SizedBox(height: 28),
                   Text('About', style: Theme.of(context).textTheme.titleLarge),
