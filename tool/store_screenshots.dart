@@ -1,6 +1,8 @@
 // Renders the real screens with sample data at store sizes.
 // Run: flutter test tool/store_screenshots.dart
 // Output: build/store-screenshots/<ios-6.9|play-phone>/<name>.png
+// This tool runs under flutter test, so the test-only API is safe here.
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:io';
 import 'dart:ui' as ui;
 
