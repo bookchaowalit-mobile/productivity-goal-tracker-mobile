@@ -1,0 +1,101 @@
+name: Store builds
+
+# Release-mode builds for both stores. Outputs are unsigned: not for upload.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.44.9'
+
+jobs:
+  android:
+    name: Android release bundle and screenshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Render store screenshots from the real screens
+        run: flutter test tool/store_screenshots.dart
+      - name: Build release bundle (unsigned)
+        env:
+          ORG_GRADLE_PROJECT_allowUnsignedRelease: 'true'
+        run: flutter build appbundle --release
+      - name: Build debug APK (installable on a test phone)
+        run: flutter build apk --debug
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-screenshots
+          path: build/store-screenshots/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: productivity-goal-tracker-android-NOT-FOR-STORE
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  ios:
+    name: iOS release build and simulator launch
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      BUNDLE_ID: com.bookchaowalit.goaltracker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Build for iPhone (release, no code signing)
+        run: |
+          flutter build ios --release --no-codesign
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' build/ios/iphoneos/Runner.app/Info.plist)" = "$BUNDLE_ID"
+      - name: Build for the simulator
+        run: flutter build ios --simulator --debug
+      - name: Start the app and check that it stays open
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,v in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in v if d['name'].startswith('iPhone')))")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" build/ios/iphonesimulator/Runner.app
+          pid=$(xcrun simctl launch "$udid" "$BUNDLE_ID" | awk '{print $NF}')
+          sleep 20
+          kill -0 "$pid"
+          mkdir -p dist
+          xcrun simctl io "$udid" screenshot dist/first-screen.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-first-screen
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
