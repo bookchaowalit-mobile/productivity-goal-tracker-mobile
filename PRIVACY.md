@@ -3,7 +3,7 @@
 Effective date: 30 August 2026
 
 Goal Tracker is developed by Chaowalit Greepoke. This policy explains how the
-Android app handles information.
+iOS and Android apps handle information.
 
 ## Data handling
 
@@ -14,7 +14,7 @@ tracking, or app-managed cloud synchronization.
 Information entered into the app—including goal titles, notes, categories,
 target dates, progress, and creation timestamps—is stored in the app's local
 preferences on the user's device. Android application backup is disabled for
-this data.
+this data. On iPhone, an iCloud or computer backup of the device may include it.
 
 ## Crash reports
 
@@ -38,7 +38,7 @@ crash reports described above.
 
 Users can edit or delete an individual goal in the app. They can also remove
 all goal data from Settings by choosing **Clear all goals**. Uninstalling the
-app removes its local app data according to Android's normal behavior.
+app removes its local app data from the device.
 
 ## Children
 
@@ -48,7 +48,7 @@ for children.
 ## Changes
 
 If the app's data practices change, this policy and the Google Play Data safety
-declaration will be updated before the changed version is distributed.
+and App Store privacy declarations will be updated before the changed version is distributed.
 
 ## Contact
 

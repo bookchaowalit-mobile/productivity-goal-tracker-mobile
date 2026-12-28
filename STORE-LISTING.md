@@ -57,11 +57,9 @@ Highlights:
   Crash logs; diagnostics, not shared, not used for tracking). Update this
   declaration to "collects crash logs" before distributing such a build.
 - User deletion control: Individual deletion and **Clear all goals** in Settings
-- Privacy policy URL: `<PUBLIC_PRIVACY_POLICY_URL>`
+- Privacy policy URL: https://github.com/bookchaowalit-mobile/productivity-goal-tracker-mobile/blob/main/PRIVACY.md
 
-The URL placeholder is a release blocker. Publish [PRIVACY.md](./PRIVACY.md) on
-an accessible, non-editable public page and verify the final URL before filling
-the Play Console form.
+Open the URL once in a private window before filling in the forms.
 
 ## Release notes
 
@@ -89,3 +87,18 @@ Suggested screenshot alt text, each under 140 characters:
 3. Edit goal screen with category, target date, notes, and progress controls.
 4. Settings explaining local storage, no account, no ads, and no analytics.
 5. Trail review in Android dark mode.
+
+## App Store (iOS)
+
+| Field | Value |
+|---|---|
+| Subtitle (max 30) | Plan goals, privately |
+| Keywords (max 100) | goal,progress,plan,offline,private,learning,work,personal |
+| Bundle ID | `com.bookchaowalit.goaltracker` |
+| Category | Productivity |
+| App Privacy | Data Not Collected without `SENTRY_DSN`. With it: Diagnostics > Crash Data, not linked, not tracking |
+
+Use the description above, replacing "Android device" and "Android light or dark
+appearance" with "device" wording. Apple rejects listings that mention other
+platforms. Screenshots: `ios-6.9` folder of the `store-screenshots` CI artifact.
+Release steps: [docs/STORE-RELEASE.md](docs/STORE-RELEASE.md).
